@@ -317,6 +317,11 @@ export function App() {
         return
       }
       if (cmd) {
+        if (key === 's' && !e.shiftKey) {
+          e.preventDefault()
+          setModal('export')
+          return
+        }
         if (key === 'o') {
           e.preventDefault()
           fileInput.current?.click()
