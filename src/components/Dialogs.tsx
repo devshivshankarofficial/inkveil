@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { asset } from '../core/assets.ts'
 import type { Source } from '../core/document.ts'
+import { reviewPages } from '../core/review.ts'
 import { exportCopy } from '../core/export.ts'
 import type { Mark } from '../core/geometry.ts'
 import { Dialog } from './controls.tsx'
@@ -110,10 +111,11 @@ type ExportProps = {
   source: Source
   marks: Mark[]
   remaining: Mark[]
+  review: (index: number) => void
   redact: () => void
   onClose: () => void
 }
-export function ExportDialog({ source, marks, remaining, redact, onClose }: ExportProps) {
+export function ExportDialog({ source, marks, remaining, review, redact, onClose }: ExportProps) {
   const [progress, setProgress] = useState('Preparing a new copy…')
   const [url, setUrl] = useState('')
   const [failed, setFailed] = useState(false)
@@ -156,13 +158,19 @@ export function ExportDialog({ source, marks, remaining, redact, onClose }: Expo
         </div>
       </Dialog>
     )
-  const incomplete = source.pages.filter((p) => p.repair && !p.ocr).length
   const pages = source.pages.length
-  const partial = source.pages.filter((p) => p.region && !p.ocr).length
-  const textless = source.pages.filter((p) => !p.lines.length).length
+  const attention = reviewPages(source.pages, marks, remaining)
   return (
     <Dialog
-      title={failed ? 'Export stopped' : url ? 'Redacted copy ready' : 'Preparing your copy'}
+      title={
+        failed
+          ? 'Export stopped'
+          : url
+            ? attention.length
+              ? 'Review before sharing'
+              : 'Redacted copy ready'
+            : 'Preparing your copy'
+      }
       onClose={onClose}
     >
       {failed ? (
@@ -215,23 +223,22 @@ export function ExportDialog({ source, marks, remaining, redact, onClose }: Expo
               </span>
             </div>
           )}
-          {incomplete > 0 && (
-            <p className="warning">
-              Incomplete PDF text on {incomplete} {incomplete === 1 ? 'page' : 'pages'}. Scan again or
-              check manually before sharing.
-            </p>
-          )}
-          {partial > 0 && (
-            <p>
-              Only selected areas were scanned on {partial} {partial === 1 ? 'page' : 'pages'}. Check the
-              rest of each page manually.
-            </p>
-          )}
-          {textless > 0 && (
-            <p>
-              {textless} {textless === 1 ? 'page has' : 'pages have'} no searchable text. Check for
-              details in images.
-            </p>
+          {!!attention.length && (
+            <section className="review-pages" aria-label="Pages to review">
+              <strong>
+                Check {attention.length} of {pages} {pages === 1 ? 'page' : 'pages'}
+              </strong>
+              <ul>
+                {attention.map(({ index, reasons }) => (
+                  <li key={index}>
+                    <button className="secondary" onClick={() => review(index)}>
+                      Review page {index + 1}
+                    </button>
+                    <span>{reasons.join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           <p>
             The check covers only marked pixels. Review any remaining names, IDs, photos and signatures

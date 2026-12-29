@@ -526,3 +526,24 @@ test('preview OCR reads the edited pixels and can cover an overlooked line', asy
   await expect(page.locator('.mask')).toHaveCount(2)
   await expect(button(page, 'Cover line RIVER MARKET')).toHaveCount(0)
 })
+
+test('export identifies untouched pages without revealing values and returns to the correct page', async ({
+  page,
+}) => {
+  await load(page)
+  await page.locator('input[type=file]').setInputFiles('tests/fixtures/profile.pdf')
+  await button(page, 'Redact Possible photo').click()
+  await button(page, 'Preview').click()
+  await button(page, 'Export').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Review before sharing')).toBeVisible()
+  await expect(dialog.locator('li').filter({ hasText: 'Review page 2' })).toContainText('No redactions')
+  await expect(dialog).not.toContainText('KAVYA')
+  await button(page, 'Review page 2').click()
+  await expect(page.locator('.pager')).toContainText('Page 2 of 2')
+  await expect(button(page, 'Export')).toBeVisible()
+  await page.locator('.bulk .primary').click()
+  await button(page, 'Export').click()
+  await expect(dialog.getByText('Redacted copy ready')).toBeVisible()
+  await expect(dialog.getByRole('region', { name: 'Pages to review' })).toHaveCount(0)
+})
