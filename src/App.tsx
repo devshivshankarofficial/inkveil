@@ -387,9 +387,13 @@ export function App() {
         {source && (
           <div className="filename">
             <FileText size={17} />
-            <span title={source.name} dir="auto">
-              {source.name}
-            </span>
+            {preview && !source.sample ? (
+              <span>Redacted preview</span>
+            ) : (
+              <span title={source.name} dir="auto">
+                {source.name}
+              </span>
+            )}
             {source.sample ? (
               <button
                 className="sample-switch"
