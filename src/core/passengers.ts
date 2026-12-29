@@ -44,7 +44,9 @@ export function passengerTable(lines: Line[]) {
       if (!boundary && !numbered) continue
       const h = Math.max(name.height, boundary?.height ?? 0)
       const left = row.find((w) => w.x < name.x && /^(?:passenger|यात्री)$/.test(clean(w)))?.x ?? name.x
-      const status = row.find((w) => seatHeader && w.x > seatHeader.x && clean(w) === 'current')
+      const status = row.find(
+        (w) => seatHeader && w.x > seatHeader.x && /^(current|वर्तमान)$/.test(clean(w)),
+      )
       let y = middle(name)
       let rowNumber = 0
       for (const data of rows.slice(rowIndex + 1)) {
@@ -58,8 +60,8 @@ export function passengerTable(lines: Line[]) {
             : undefined
         const years = nearest(age, /^[\d०-९]{1,3}(?:y|yrs?)?$/i)
         const gender = nearest(sex, /^(?:M|F|X|T|male|female|other|पुरुष|महिला)$/i)
-        const number = data.find((w) => w.x < left + h && /^\d{1,3}[.)-]?$/.test(w.text))
-        const berth = nearest(seatHeader, /^(?:CNF|RAC|WL|[A-Z]{1,2}\d+[/\-])/i)
+        const number = data.find((w) => w.x < left + h && /^[\d०-९]{1,3}[.)-]?$/.test(w.text))
+        const berth = nearest(seatHeader, /^(?:CNF|RAC|WL|[A-Z]{1,2}[\d०-९]+[/\-])/i)
         const first = years ?? gender ?? number ?? berth
         if (!first || middle(first) - y > h * 3.5) break
         rowNumber++
@@ -75,7 +77,7 @@ export function passengerTable(lines: Line[]) {
             w !== number &&
             w !== years &&
             w !== gender &&
-            !/^[|\d#.)-]+$/.test(w.text),
+            !/^[|\d०-९#.)-]+$/.test(w.text),
         )
         if (!age && !sex) {
           const gap = words.findIndex(
@@ -114,7 +116,7 @@ export function passengerTable(lines: Line[]) {
               w !== gender &&
               w !== years,
           )
-          if (seat.some((w) => /\d/.test(w.text))) record(seat, 'Coach / berth')
+          if (seat.some((w) => /[\d०-९]/.test(w.text))) record(seat, 'Coach / berth')
         }
         y = middle(first)
       }
