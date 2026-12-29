@@ -61,6 +61,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
             ['Draw box', 'R'],
             ['Search', '/'],
             ['Preview', 'P'],
+            ['Export', 'Ctrl / ⌘ S'],
             ['Fit page', '0'],
             ['Undo', 'Ctrl / ⌘ Z'],
             ['Redo', '⇧ Ctrl / ⌘ Z'],
