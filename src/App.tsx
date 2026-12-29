@@ -538,6 +538,14 @@ export function App() {
           source={source}
           marks={marks}
           remaining={remaining}
+          review={(i) => {
+            done()
+            setPreview(false)
+            setMode('select')
+            setQuery('')
+            setZoom(100)
+            go(i)
+          }}
           redact={() => {
             add(remaining)
             setQuery('')

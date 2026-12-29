@@ -50,6 +50,14 @@ If you have **Inkveil.html**, save it on your computer and open it in a current 
 
 To edit your own document, choose **Open file**, drop a file on the editor or paste a screenshot. To clear the session, close the file with **×** or reload the tab. Download any work you want to keep first.
 
+### Check a multi-page export
+
+If you redact only the portrait on the first page of the [sample application](tests/fixtures/profile.pdf), the second page still contains personal details. Choose **Export** and select **Review page 2** to go straight to it. Your existing boxes stay in place.
+
+<p align="center"><img src="docs/export-review.png" alt="Export review flags an untouched second page and offers a shortcut to inspect it" width="360"></p>
+
+The export dialog flags pages with no redactions, remaining suggestions, incomplete scans, uncertain OCR or reader warnings. These reminders do not block the download. A page can legitimately need no redactions. Always inspect the whole document, including pages with no warnings.
+
 ## Two ways to find what to hide
 
 **Detected** suggests likely private details across the document. **Page text** lists recognized words or lines on the current page. A zero count under Detected can mean the page contains only ordinary text, that the rules missed a detail, or that the scan did not read it. Always compare the list to the page.
@@ -154,3 +162,14 @@ Expect no extracted text and one RGB image per page. Check the rendered pages vi
 - Inkveil has not undergone an independent security audit or regulatory certification.
 
 Read [How redaction works](docs/redaction.md) for the data flow, assumptions and contributor notes.
+
+
+## Report a detection problem
+
+Use a fictional example when [reporting an issue](https://github.com/devshivshankarofficial/inkveil/issues/new). Include the browser version, file type, language, and whether you used **Scan text**. Describe what the editor missed or covered incorrectly. Keep real documents, identifiers, screenshots of private data and browser traces out of public issues.
+
+## Publishing GitHub Pages
+
+Every merge to `main` runs the full test suite. A separate publish job copies the tested standalone HTML to `gh-pages`, requests a Pages build when the live copy differs, and checks the served bytes against the artifact. Pull requests run checks without publishing. The Pages source is the root of `gh-pages`.
+
+To retry a release, select **Actions → Check Inkveil → Run workflow** on `main`. If the live check fails, inspect the Pages build and the publish job before sharing the new version.

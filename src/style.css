@@ -1599,3 +1599,36 @@ button.hit.text-hit:hover {
   color: var(--orange-ink);
   font-weight: 580;
 }
+.review-pages {
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff5e8;
+  color: #803608;
+  font-size: 14px;
+}
+.review-pages ul {
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: min(28dvh, 210px);
+  overflow-y: auto;
+}
+.review-pages li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px 3px;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.review-pages li + li {
+  border-top: 1px solid #f3dcc1;
+}
+.review-pages li span {
+  flex: 1 1 130px;
+}
+.review-pages button.secondary {
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #212226;
+}
