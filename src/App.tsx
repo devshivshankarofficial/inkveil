@@ -25,7 +25,7 @@ import { Dialog, Tool } from './components/controls.tsx'
 import { Guide, Privacy, ExportDialog } from './components/Dialogs.tsx'
 
 const zoomSteps = [50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400]
-type Modal = 'guide' | 'privacy' | 'export' | 'scan' | 'replace'
+type Modal = 'guide' | 'privacy' | 'export' | 'scan' | 'replace' | 'clear'
 
 export function App() {
   const [source, setSource] = useState<Source>()
@@ -489,6 +489,7 @@ export function App() {
             hover={hover}
             navigate={navigate}
             add={add}
+            clear={() => setModal('clear')}
             remove={(m) => change(m)}
             scan={openScan}
             info={() => setModal('privacy')}
@@ -554,6 +555,31 @@ export function App() {
           }}
           onClose={done}
         />
+      )}
+      {modal === 'clear' && (
+        <Dialog title="Clear all redactions?" onClose={done}>
+          <p>
+            Remove {marks.length} {marks.length === 1 ? 'box' : 'boxes'} across the document? The
+            original content will be visible again. You can undo this in one step.
+          </p>
+          <div className="modal-actions">
+            <button className="secondary" onClick={done}>
+              Cancel
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                edit([])
+                setMode('select')
+                setQuery('')
+                hover('')
+                done()
+              }}
+            >
+              Clear all
+            </button>
+          </div>
+        </Dialog>
       )}
       {modal === 'replace' && (
         <Dialog title="Close this file?" onClose={done}>
