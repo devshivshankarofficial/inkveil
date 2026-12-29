@@ -5,14 +5,14 @@ type Evidence = Pick<Page, 'ocr' | 'repair' | 'region' | 'lines' | 'warnings'>
 // Keep document values out of the export dialog, including in accessibility labels.
 export function reviewPages(
   pages: Evidence[],
-  marks: (Pick<Mark, 'page'> & Partial<Box>)[],
+  marks: (Pick<Mark, 'page'> & Partial<Mark>)[],
   remaining: Pick<Mark, 'page'>[],
 ) {
   return pages.flatMap((page, index) => {
     const reasons: string[] = []
     if (!marks.some((m) => m.page === index)) reasons.push('No redactions')
     const boxes = marks.filter(
-      (m): m is Box & { page: number } =>
+      (m): m is Box & Pick<Mark, 'page'> & Partial<Mark> =>
         m.page === index &&
         m.x !== undefined &&
         m.y !== undefined &&
@@ -27,7 +27,7 @@ export function reviewPages(
           const dx = Math.min(w.x + w.width, b.x + b.width) - Math.max(w.x, b.x)
           const dy = Math.min(w.y + w.height, b.y + b.height) - Math.max(w.y, b.y)
           if (dx >= w.width - 0.01 && dy >= w.height - 0.01) return false
-          if (dx > w.width * 0.1 && dy > w.height * 0.1) cut = true
+          if (b.kind === 'Drawn area' && dx > w.width * 0.1 && dy > w.height * 0.1) cut = true
         }
         return cut
       }),

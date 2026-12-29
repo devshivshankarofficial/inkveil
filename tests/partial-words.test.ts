@@ -9,7 +9,8 @@ test('rotated word clipping ignores touch and a full covering box', () => {
     ocr: false,
     warnings: [],
   }
-  const box = { page: 0, x: 40, y: 10, width: 20, height: 40 }
+  const box = { kind: 'Drawn area' as const, page: 0, x: 40, y: 10, width: 20, height: 40 }
+  assert.deepEqual(reviewPages([p], [{ ...box, kind: 'Name' }], []), [])
   assert.deepEqual(reviewPages([p], [box], [])[0].reasons, ['Check partially covered words'])
   assert.deepEqual(reviewPages([p], [box, { ...box, height: 80 }], []), [])
   assert.deepEqual(reviewPages([p], [{ ...box, x: 60 }], []), [])
