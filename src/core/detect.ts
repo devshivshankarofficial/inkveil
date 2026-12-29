@@ -7,6 +7,7 @@ export { groupWords, search, toLine, type Line, type Word } from './text.ts'
 
 const patterns: [Kind, RegExp][] = [
   ['Email address', /[\p{L}\d._%+\-]+@[\p{L}\d.\-]+\.[\p{L}]{2,}/giu],
+  ['ID number', /\b(?:0[1-9]|[12]\d|3[0-8]|97|99)[a-z]{5}\d{4}[a-z][1-9a-z]z[a-z0-9]\b/gi],
   ['Social Security number', /\b\d{3}-\d{2}-\d{4}\b/g],
   ['ID number', /\b[A-Z]{5}\d{4}[A-Z]\b/g],
   ['Payment card', /\b(?:\d[ -]?){12,18}\d\b/g],
