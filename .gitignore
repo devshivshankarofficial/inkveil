@@ -1,0 +1,13 @@
+node_modules/
+dist/
+tmp/
+public/vendor/
+coverage/
+test-results/
+playwright-report/
+*.local
+.env*
+.DS_Store
+__pycache__/
+release/
+.ruff_cache/

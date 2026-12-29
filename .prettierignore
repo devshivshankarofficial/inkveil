@@ -1,0 +1,7 @@
+public/
+tmp/
+dist/
+package-lock.json
+test-results/
+playwright-report/
+release/
