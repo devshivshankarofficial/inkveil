@@ -123,6 +123,8 @@ function adjacent(a: Line, b: Line) {
 // Match across consecutive lines in one column. Issue a separate rectangle for
 // each affected line so a match cannot black out unrelated text in the margins.
 export function search(lines: Line[], query: string, page: number, size: Size): Mark[] {
+  const latin = (s: string) => s.replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x966))
+  const numeric = /^[+\d०-९().\s-]+$/.test(query) ? latin(query).replace(/\D/g, '') : ''
   const needle = query.trim().replace(/\s+/g, ' ').toLowerCase()
   if (!needle) return []
   const results = new Map<string, Mark>()
@@ -151,18 +153,18 @@ export function search(lines: Line[], query: string, page: number, size: Size): 
       start += needle.length
     }
     // A PNR or phone copied without the printed separators should still match.
-    if (/^\d{5,}$/.test(needle)) {
-      for (const candidate of line.text.matchAll(/\d(?:[\s().-]*\d){4,}/g)) {
+    if (numeric.length >= 5) {
+      for (const candidate of latin(line.text).matchAll(/\d(?:[\s().-]*\d){4,}/g)) {
         const positions = [...candidate[0].matchAll(/\d/g)].map((m) => m.index)
         const digits = candidate[0].replace(/\D/g, '')
         let offset = 0
-        while ((offset = digits.indexOf(needle, offset)) !== -1) {
+        while ((offset = digits.indexOf(numeric, offset)) !== -1) {
           add(
             line,
             candidate.index + positions[offset],
-            positions[offset + needle.length - 1] - positions[offset] + 1,
+            positions[offset + numeric.length - 1] - positions[offset] + 1,
           )
-          offset += needle.length
+          offset += numeric.length
         }
       }
     }
