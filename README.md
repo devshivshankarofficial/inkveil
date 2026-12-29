@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/OCR-English%20%2B%20Hindi-e14a18" alt="English and Hindi OCR">
 </p>
 <p align="center">
+  <a href="https://devshivshankarofficial.github.io/inkveil/"><strong>Open live demo ↗</strong></a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#see-the-difference">Before and after</a> ·
   <a href="docs/redaction.md">How it works</a> ·
@@ -24,6 +25,8 @@ A black rectangle on a PDF can leave the underlying text available to copy. Inkv
 **Always review the visible content.** A successful check tells you that your boxes are opaque. It cannot tell you whether you covered everything you meant to hide.
 
 ## Get started
+
+[Try Inkveil in your browser](https://devshivshankarofficial.github.io/inkveil/) with a fictional flight itinerary or train ticket. The first page load includes both OCR models (about 13 MB total).
 
 **Run locally** with Node.js 24 and npm.
 
