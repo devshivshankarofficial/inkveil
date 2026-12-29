@@ -21,6 +21,8 @@ const identifiers = new Set<Kind>([
 const normalize = (word: string) =>
   word
     .normalize('NFKC')
+    .replace(/[’‘]/g, "'")
+    .replace(/[‐‑]/g, '-')
     .toLowerCase()
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
 type Candidate = { kind: Kind; words: string[] }
