@@ -1,0 +1,16 @@
+import { test, expect } from '@playwright/test'
+test('Clear all redactions with confirmation and single-step undo', async ({ page }) => {
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(button('Redact all 5')).toBeVisible()
+  await button('Redact all 5').click()
+  await button('Redacted 5').click()
+  await button('Clear all redactions').click()
+  await button('Cancel').click()
+  await expect(page.locator('.mask')).toHaveCount(5)
+  await button('Clear all redactions').click()
+  await button('Clear all').click()
+  await expect(page.locator('.mask')).toHaveCount(0)
+  await button('Undo').click()
+  await expect(page.locator('.mask')).toHaveCount(5)
+})

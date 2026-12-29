@@ -110,6 +110,7 @@ type Props = {
   hover: (key: string) => void
   navigate: (item: Mark) => void
   add: (items: Mark[]) => void
+  clear: () => void
   remove: (item: Mark) => void
   scan: (scope?: Scope) => void
   info: () => void
@@ -443,6 +444,10 @@ export function Panel(p: Props) {
               <button className="secondary block" onClick={p.togglePreview}>
                 <Check size={17} />
                 Review in preview
+              </button>
+              <button className="secondary block" style={{ marginTop: 8 }} onClick={p.clear}>
+                <Trash2 size={16} />
+                Clear all redactions
               </button>
             </div>
           )}
