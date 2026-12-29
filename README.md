@@ -167,3 +167,9 @@ Read [How redaction works](docs/redaction.md) for the data flow, assumptions and
 ## Report a detection problem
 
 Use a fictional example when [reporting an issue](https://github.com/devshivshankarofficial/inkveil/issues/new). Include the browser version, file type, language, and whether you used **Scan text**. Describe what the editor missed or covered incorrectly. Keep real documents, identifiers, screenshots of private data and browser traces out of public issues.
+
+## Publishing GitHub Pages
+
+Every merge to `main` runs the full test suite. A separate publish job copies the tested standalone HTML to `gh-pages`, requests a Pages build when the live copy differs, and checks the served bytes against the artifact. Pull requests run checks without publishing. The Pages source is the root of `gh-pages`.
+
+To retry a release, select **Actions → Check Inkveil → Run workflow** on `main`. If the live check fails, inspect the Pages build and the publish job before sharing the new version.

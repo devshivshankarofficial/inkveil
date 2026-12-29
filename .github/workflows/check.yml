@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: inkveil-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -21,9 +26,58 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run check
       - name: Package tested offline editor
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v6
         with:
           name: Inkveil-offline
           path: release/Inkveil.html
           if-no-files-found: error
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v7
+        with:
+          name: Inkveil-offline
+          path: ${{ runner.temp }}/tested
+      - name: Publish tested HTML and verify the live site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "A newer merge is queued. Skipping this release."
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/tested/Inkveil.html" index.html
+          touch .nojekyll
+          git add -- index.html .nojekyll
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish Inkveil from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          # Token pushes do not trigger the branch-based Pages builder.
+          api="repos/$GITHUB_REPOSITORY/pages"
+          url=$(gh api "$api" --jq .html_url)
+          verify() {
+            curl -fsSL --max-time 25 "$url?revision=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html" &&
+              cmp -s index.html "$RUNNER_TEMP/live.html"
+          }
+          if ! verify; then
+            gh api --method POST "$api/builds"
+            for attempt in {1..30}; do
+              sleep 10
+              if verify; then break; fi
+            done
+            cmp index.html "$RUNNER_TEMP/live.html"
+          fi
+          echo "Verified [$GITHUB_SHA]($url) against the tested offline artifact." >> "$GITHUB_STEP_SUMMARY"
