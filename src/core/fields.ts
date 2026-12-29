@@ -65,8 +65,8 @@ const rules: Rule[] = [
   ],
   [
     'ID number',
-    /^(?:passport|license|national id|tax id|ssn|social security|student id|aadha?ar|pan\b|आधार)(?:\s*(?:card|no\.?|number|id|संख्या)){0,2}/i,
-    /^(?=.*[\d०-९])[\w०-९ ./*-]{4,44}$/,
+    /^(?:passport|license|national id|tax id|ssn|social security|student id|aadha?ar|pan\b|आधार)(?:\s*(?:card|no\.?|number|id|कार्ड|संख्या|नंबर)){0,2}/i,
+    /^(?=.*[\d०-९])[\w०-९ ./*•●-]{4,44}$/,
   ],
   [
     'Marks',
