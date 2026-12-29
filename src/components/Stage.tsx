@@ -358,8 +358,25 @@ export function Stage(p: Props) {
           >
             <ChevronLeft size={17} />
           </Tool>
-          <span>
+          <span className="page-picker">
             Page <b>{index + 1}</b> of <b>{p.count}</b>
+            {p.count > 1 && (
+              <>
+                <span aria-hidden="true"> ▾</span>
+                <select
+                  aria-label="Jump to page"
+                  value={index}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onChange={(e) => p.go(Number(e.target.value))}
+                >
+                  {Array.from({ length: p.count }, (_, i) => (
+                    <option key={i} value={i}>
+                      Page {i + 1}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
           </span>
           <Tool
             label="Next page"
